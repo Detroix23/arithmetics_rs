@@ -3,9 +3,9 @@
 
 use std::{path, error};
 
-use num::{BigUint, One};
+use num::{BigUint, One, iter};
 
-use crate::modules::writer;
+use crate::modules::{writer, logging};
 
 /// # `FibonacciIterative`: 
 /// Sum of 2 inter-changing variables. 
@@ -21,11 +21,18 @@ pub struct FibonacciIterative {
 	u1: BigUint,
 	u2: BigUint, 
 	writer: writer::Writer,
+	/// To write in the `write_path` with `writer`.
 	write_enabled: bool,
+	/// Milliseconds between logs, `0` disable it.
+	logger: logging::Logger,
 }
 
 impl FibonacciIterative {
-	pub fn new(write_path: path::PathBuf, write_enabled: bool) -> FibonacciIterative {
+	pub fn new(
+		write_path: path::PathBuf, 
+		write_enabled: bool,
+		log_frequency: u128,
+	) -> FibonacciIterative {
 		let mut fibonacci = FibonacciIterative {
 			rank: BigUint::parse_bytes(b"3", 10).unwrap(),
 			u1: BigUint::one(),
@@ -35,6 +42,7 @@ impl FibonacciIterative {
 				write_path,
 			),
 			write_enabled,
+			logger: logging::Logger::new(log_frequency),
 		};
 
 		fibonacci
@@ -88,11 +96,16 @@ impl FibonacciIterative {
 	}
 
 	pub fn compute_iterations(self: &mut Self, iterations: BigUint) -> &BigUint {
+		self.logger.log(format!("FibonacciIterative: starting i={} iterations", iterations));
+
 		let rank: BigUint = &self.rank + &iterations - BigUint::one();
 		while self.rank < rank {
-			self.compute_one();
+			let value: &BigUint = self.compute_one();
+			let message: String = format!("{}", value); 
+			self.logger.log(message);
 		}
 
+		self.logger.log(format!("FibonacciIterative: finished i={} iterations", iterations));
 		self.compute_one()
 	}
 } 

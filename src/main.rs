@@ -18,5 +18,5 @@ fn main() {
 
     println!("{:?}", result_path);
 
-    fibonacci::tests::basic1(result_path);
+    fibonacci::tests::iterations1(result_path);
 }

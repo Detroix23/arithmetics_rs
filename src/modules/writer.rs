@@ -22,6 +22,7 @@ pub struct Writer {
 }
 
 impl Writer {
+	#[must_use]
 	pub fn new(strategy: Strategy, directory: path::PathBuf) -> Writer {
 		let writer = Writer { 
 			strategy, 

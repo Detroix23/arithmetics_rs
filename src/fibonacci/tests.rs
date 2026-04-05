@@ -3,14 +3,36 @@
 
 use std::path;
 
+use num::BigUint;
+
 use super::sequence;
 
-pub fn basic1(write_path: path::PathBuf) -> () {
-	let mut s1 = sequence::FibonacciIterative::new(write_path, true);
+/// # Test: Fibonacci.
+/// Manual loop.
+#[allow(dead_code)]
+pub fn manual_loop(write_path: path::PathBuf) -> () {
+	let mut s = sequence::FibonacciIterative::new(
+		write_path, 
+		true,
+		1000,
+	);
 
 	for _ in 0..100 {
-		let rank = s1.get_rank();
-		let value = s1.compute_one();
+		let rank = s.get_rank();
+		let value = s.compute_one();
 		println!("F({}) = {}", rank, value);
 	}
+}
+
+/// # Test: Fibonacci.
+/// Iterations 1.
+#[allow(dead_code)]
+pub fn iterations1(write_path: path::PathBuf) -> () {
+	let mut s = sequence::FibonacciIterative::new(
+		write_path, 
+		true,
+		1000,
+	);
+
+	s.compute_iterations(BigUint::from_slice(&[1000]));
 }
