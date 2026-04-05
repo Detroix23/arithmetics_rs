@@ -13,7 +13,7 @@ fn main() {
     dotenv::dotenv()
         .expect("(X) main() Failed to read `.env`.");
 
-    let result_path_string: String = modules::inputs::var("RESULT_PATH_FIBONACCI", ".");
+    let result_path_string: String = modules::inputs::var("RESULT_PATH", ".");
     let result_path = path::PathBuf::from(result_path_string);
 
     println!("{:?}", result_path);

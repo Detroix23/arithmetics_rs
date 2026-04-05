@@ -1,9 +1,9 @@
 //! # Arithmetics.
 //! src/fibonacci/sequence.rs
 
-use std::{path, error};
+use std::{error, path, time};
 
-use num::{BigUint, One, iter};
+use num::{BigUint, One};
 
 use crate::modules::{writer, logging};
 
@@ -17,6 +17,7 @@ use crate::modules::{writer, logging};
 /// 	u(n + 2) = u(n + 1) + u(n)
 /// ```
 pub struct FibonacciIterative {
+	name: String,
 	rank: BigUint,
 	u1: BigUint,
 	u2: BigUint, 
@@ -28,18 +29,26 @@ pub struct FibonacciIterative {
 }
 
 impl FibonacciIterative {
+	/// Instantiate a new `FibonacciIterative`.
+	/// 
+	/// Parameters:
+	/// - `write_path`: Doesn't include Fibonacci directory itself. 
 	pub fn new(
+		name: String,
 		write_path: path::PathBuf, 
 		write_enabled: bool,
 		log_frequency: u128,
 	) -> FibonacciIterative {
-		let mut fibonacci = FibonacciIterative {
+		let name_clone: String = name.clone();
+
+		let mut fibonacci: FibonacciIterative = FibonacciIterative {
+			name,
 			rank: BigUint::parse_bytes(b"3", 10).unwrap(),
 			u1: BigUint::one(),
 			u2: BigUint::one(),
 			writer: writer::Writer::new(
 				writer::Strategy::PRESERVE,
-				write_path,
+				write_path.join(name_clone),
 			),
 			write_enabled,
 			logger: logging::Logger::new(log_frequency),
@@ -55,17 +64,17 @@ impl FibonacciIterative {
 	/// and save the the first `u1` `u2`.
 	pub fn initialize_writer(self: &mut Self) -> Result<(), Box<dyn error::Error>> {
 		self.writer.save_number(
-			"fib".to_string(), 
+			self.name.clone(), 
 			&BigUint::ZERO, 
 			&BigUint::ZERO
 		)?;
 		self.writer.save_number(
-			"fib".to_string(), 
+			self.name.clone(), 
 			&(BigUint::parse_bytes(b"1", 10).unwrap()), 
 			&self.u1,
 		)?;
 		self.writer.save_number(
-			"fib".to_string(), 
+			self.name.clone(), 
 			&(BigUint::parse_bytes(b"2", 10).unwrap()), 
 			&self.u2,
 		)?;
@@ -86,7 +95,11 @@ impl FibonacciIterative {
 		self.u1 = temp;
 
 		if self.write_enabled {
-			let write_result = self.writer.save_number("fib".to_string(), &self.rank, &self.u2);
+			let write_result: Result<(), Box<dyn error::Error>> = self.writer.save_number(
+				self.name.clone(), 
+				&self.rank, 
+				&self.u2
+			);
 			if let Result::Err(write_error) = write_result {
 				println!("(X) FibonacciIterative.compute_one() Couldn't write rank={}, error={}", self.rank, write_error);
 			};
@@ -96,7 +109,8 @@ impl FibonacciIterative {
 	}
 
 	pub fn compute_iterations(self: &mut Self, iterations: BigUint) -> &BigUint {
-		self.logger.log(format!("FibonacciIterative: starting i={} iterations", iterations));
+		self.logger.title(format!("FibonacciIterative: starting i={} iterations", iterations));
+		let start: time::Instant = time::Instant::now();
 
 		let rank: BigUint = &self.rank + &iterations - BigUint::one();
 		while self.rank < rank {
@@ -105,7 +119,8 @@ impl FibonacciIterative {
 			self.logger.log(message);
 		}
 
-		self.logger.log(format!("FibonacciIterative: finished i={} iterations", iterations));
+		let elapsed: time::Duration = start.elapsed();
+		self.logger.title(format!("FibonacciIterative: finished i={} iterations in {:.2}s", iterations, elapsed.as_secs_f64()));
 		self.compute_one()
 	}
 } 

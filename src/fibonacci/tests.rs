@@ -12,6 +12,7 @@ use super::sequence;
 #[allow(dead_code)]
 pub fn manual_loop(write_path: path::PathBuf) -> () {
 	let mut s = sequence::FibonacciIterative::new(
+		"fib_iterative_manual".to_string(),
 		write_path, 
 		true,
 		1000,
@@ -29,6 +30,7 @@ pub fn manual_loop(write_path: path::PathBuf) -> () {
 #[allow(dead_code)]
 pub fn iterations1(write_path: path::PathBuf) -> () {
 	let mut s = sequence::FibonacciIterative::new(
+		"fib_iter".to_string(),
 		write_path, 
 		true,
 		1000,
