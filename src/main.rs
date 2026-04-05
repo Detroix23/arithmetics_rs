@@ -1,21 +1,22 @@
 //! # Arithmetics.
 //! src/main.rs
 
-use num;
+use std::path;
+use dotenv;
 
+mod modules;
 mod fibonacci;
 
 fn main() {
     println!("# Arithmetics.");
 
-    let n1 = num::BigInt::parse_bytes(b"11111111111111111111111111111111111", 10).unwrap();
-    let n2 = num::BigInt::parse_bytes(b"99999999999999999999999999999999999", 10).unwrap();
-    let n3 = &n1 + &n2;
+    dotenv::dotenv()
+        .expect("(X) main() Failed to read `.env`.");
 
-    println!(" 
-  {} 
-+ {} 
-= {}", 
-        n1, n2, n3
-    );
+    let result_path_string: String = modules::inputs::var("RESULT_PATH_FIBONACCI", ".");
+    let result_path = path::PathBuf::from(result_path_string);
+
+    println!("{:?}", result_path);
+
+    fibonacci::tests::basic1(result_path);
 }
