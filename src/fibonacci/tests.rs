@@ -38,3 +38,17 @@ pub fn iterations1(write_path: path::PathBuf) -> () {
 
 	s.compute_iterations(BigUint::from_slice(&[1000]));
 }
+
+/// # Test: Fibonacci.
+/// Infinite 1.
+#[allow(dead_code)]
+pub fn infinite1(write_path: path::PathBuf) -> () {
+	let mut s = sequence::FibonacciIterative::new(
+		"fib_iter".to_string(),
+		write_path, 
+		true,
+		1000,
+	);
+
+	s.compute_infinite();
+}

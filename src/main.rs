@@ -2,6 +2,7 @@
 //! src/main.rs
 
 use std::path;
+
 use dotenv;
 
 mod modules;
@@ -18,5 +19,5 @@ fn main() {
 
     println!("{:?}", result_path);
 
-    fibonacci::tests::iterations1(result_path);
+    fibonacci::tests::infinite1(result_path);
 }

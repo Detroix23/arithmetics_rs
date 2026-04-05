@@ -5,7 +5,7 @@ use std::{error, path, time};
 
 use num::{BigUint, One};
 
-use crate::modules::{writer, logging};
+use crate::modules::{inputs, writer, logging};
 
 /// # `FibonacciIterative`: 
 /// Sum of 2 inter-changing variables. 
@@ -108,10 +108,10 @@ impl FibonacciIterative {
 		&self.u2
 	}
 
+	/// Compute the fibonacci sequence for `iterations`.
 	pub fn compute_iterations(self: &mut Self, iterations: BigUint) -> &BigUint {
 		self.logger.title(format!("FibonacciIterative: starting i={} iterations", iterations));
 		let start: time::Instant = time::Instant::now();
-
 		let rank: BigUint = &self.rank + &iterations - BigUint::one();
 		while self.rank < rank {
 			let value: &BigUint = self.compute_one();
@@ -120,7 +120,29 @@ impl FibonacciIterative {
 		}
 
 		let elapsed: time::Duration = start.elapsed();
-		self.logger.title(format!("FibonacciIterative: finished i={} iterations in {:.2}s", iterations, elapsed.as_secs_f64()));
+		self.logger.title(format!(
+			"FibonacciIterative: finished i={} iterations in {:.2}s", 
+			iterations, elapsed.as_secs_f64()
+		));
+		self.compute_one()
+	}
+
+	/// Compute the fibonacci sequence for an infinite amount of time.
+	pub fn compute_infinite(self: &mut Self) -> &BigUint {
+		self.logger.title(format!("FibonacciIterative: starting i=∞ iterations."));
+		let start: time::Instant = time::Instant::now();
+
+		inputs::ctrlc_loop(|| {
+			let value: &BigUint = self.compute_one();
+			let message: String = format!("{}", value); 
+			self.logger.log(message);
+		});
+
+		let elapsed: time::Duration = start.elapsed();
+		self.logger.title(format!(
+			"FibonacciIterative: terminated after {:.2}s", 
+			elapsed.as_secs_f64()
+		));
 		self.compute_one()
 	}
 } 
